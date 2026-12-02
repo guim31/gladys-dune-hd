@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-02
+
 ### Added
 
 - Dune HD media players on the local network, through their IP Control
@@ -23,3 +25,6 @@ the notes of the version's GitHub Release.
   buttons.
 - "Test the players" action, texts and documentation in English, French, German
   and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-dune-hd/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-dune-hd/releases/tag/v1.0.0

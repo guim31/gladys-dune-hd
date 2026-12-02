@@ -143,7 +143,10 @@ export function buildDevice(gladys, { slot, host, status, productName }, languag
     name: defaultName(slot, status?.productName ?? productName),
     external_id: ids.device,
     selector: ids.device,
-    model: status?.productName ? modelName(status.productName) : 'Dune HD',
+    model:
+      (status?.productName ?? productName)
+        ? modelName(status?.productName ?? productName)
+        : 'Dune HD',
     should_poll: false,
     features,
     params: [{ name: PARAM_HOST, value: host }],

@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<command_result>
+<param name="protocol_version" value="5"/>
+<param name="command_status" value="failed"/>
+<param name="error_kind" value="illegal_state"/>
+<param name="error_description" value="no playback"/>
+<param name="player_state" value="navigator"/>
+<param name="playback_volume" value="35"/>
+<param name="playback_mute" value="0"/>
+</command_result>

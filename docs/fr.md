@@ -72,6 +72,8 @@ boutons peut être masqué dans les réglages du widget.
   dans **Réglages → Informations** et dans la configuration.
 - **Le volume reste vide** : le firmware est trop ancien pour le donner (protocole 1), ou le lecteur ne le donne que
   pendant une lecture (protocoles 2 à 4).
+- **Pas de titre, toujours « vidéo »** : un firmware d'avant 2011 (protocole 1) ne donne ni le fichier ni les
+  titres ; le passage au fichier suivant n'est pas vu non plus.
 - **Une touche ne fait rien** : les touches partent comme les codes infrarouges de la télécommande ; certaines
   n'agissent que sur certains écrans ou modèles.
 - Plus de détails dans les journaux : démarrez l'intégration avec `LOG_LEVEL=debug`.

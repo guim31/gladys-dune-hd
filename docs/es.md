@@ -73,6 +73,8 @@ botones puede ocultarse en los ajustes del widget.
   Compruébela en **Ajustes → Información** y en la configuración.
 - **El volumen queda vacío**: el firmware es demasiado antiguo para indicarlo (protocolo 1), o el reproductor solo lo
   indica durante una reproducción (protocolos 2 a 4).
+- **Sin título, siempre «vídeo»**: un firmware anterior a 2011 (protocolo 1) no indica ni el archivo ni los
+  títulos; tampoco se detecta el paso al archivo siguiente.
 - **Una tecla no hace nada**: las teclas se envían como los códigos infrarrojos del mando; algunas solo actúan en
   ciertas pantallas o modelos.
 - Más detalles en los registros: inicie la integración con `LOG_LEVEL=debug`.

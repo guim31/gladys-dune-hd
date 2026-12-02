@@ -23,6 +23,7 @@ export const SCENE_ACTIONS = {
     if (!MEDIA_URL.test(url)) {
       throw new ActionFailure(ERRORS.missing_url);
     }
+    hub.logAction(player, 'scene play_media');
     await hub.launch(player, url);
   },
 
@@ -32,6 +33,7 @@ export const SCENE_ACTIONS = {
     if (!code) {
       throw new ActionFailure(ERRORS.unknown_key);
     }
+    hub.logAction(player, `scene send_key ${fields.key}`);
     await hub.run(player, (client) => client.irCode(code));
     if (fields.key === 'power_on') {
       hub.followUp(player);

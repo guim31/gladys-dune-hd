@@ -49,7 +49,8 @@ export function normalizeConfig(raw = {}) {
     const { host, invalid: bad } = parseHost(raw?.[`host_${slot}`]);
     if (bad) {
       invalid.push(slot);
-    } else if (host) {
+    } else if (host && !players.some((player) => player.host === host)) {
+      // The same player typed twice would be two devices: the first slot wins.
       players.push({ slot, host });
     }
   }

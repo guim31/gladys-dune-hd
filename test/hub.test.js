@@ -176,3 +176,67 @@ test('an address that is not one is reported in the Configuration screen', async
   assert.match(status.message.fr, /lecteur 2/);
   assert.equal(typeof status.message.de, 'string', 'the four languages, not a string');
 });
+
+test('one missed reading during a movie is not the end of the movie', async (t) => {
+  const player = new FakeDune().play();
+  const { gladys, app, hub } = await createWorld({ players: [player] });
+  t.after(() => app.stop());
+  await createAll(gladys);
+  player.online = false;
+  await hub.refreshAll();
+  player.online = true;
+  await hub.refreshAll();
+  assert.deepEqual(gladys.fake.sceneEvents, [], 'no stopped/started pair');
+  assert.equal(gladys.fake.lastState(f('power')), 1);
+  player.online = false;
+  await hub.refreshAll();
+  await hub.refreshAll();
+  assert.equal(gladys.fake.lastState(f('power')), 0, 'two missed readings: off');
+  assert.equal(gladys.fake.sceneEvents.length, 1);
+});
+
+test('an HTTP error on a command is never taken for a player status', async (t) => {
+  const player = new FakeDune().play();
+  const { gladys, app, hub } = await createWorld({ players: [player] });
+  t.after(() => app.stop());
+  await createAll(gladys);
+  const entry = hub.players.get(1);
+  entry.client.fetch = async () => new Response('Server error', { status: 500 });
+  const [device] = gladys.fake.discoveredDevices;
+  const ack = await gladys.fake.setValue(device, feature(gladys, 'pause'), 1);
+  assert.equal(ack.success, false);
+  assert.equal(typeof entry.status, 'object');
+  assert.equal(entry.status.loaded, true, 'the last real status is kept');
+  assert.deepEqual(gladys.fake.sceneEvents, []);
+});
+
+test('a reading slower than a command does not overwrite its result', async (t) => {
+  const player = new FakeDune();
+  const { gladys, app, hub } = await createWorld({ players: [player] });
+  t.after(() => app.stop());
+  await createAll(gladys);
+  const entry = hub.players.get(1);
+  const fetch = entry.client.fetch;
+  let release;
+  entry.client.fetch = async (url, options) => {
+    if (url.includes('cmd=status')) {
+      const answer = await fetch(url, options); // read before the command
+      await new Promise((resolve) => {
+        release = resolve;
+      });
+      return answer;
+    }
+    return fetch(url, options);
+  };
+  const reading = hub.refresh(entry);
+  await until(() => release, 1000, 'reading in flight');
+  entry.client.fetch = fetch;
+  await gladys.fake.sceneAction('play_media', { device: ID, url: 'smb://192.0.2.5/a.mkv' });
+  release();
+  await reading;
+  assert.equal(gladys.fake.lastState(f('playback_state')), PLAYBACK.PLAYING);
+  assert.deepEqual(
+    gladys.fake.sceneEvents.map((event) => event.key ?? event.type),
+    ['playback_started'],
+  );
+});

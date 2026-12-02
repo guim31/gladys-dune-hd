@@ -29,6 +29,9 @@ const logger = createLogger({ name: 'dune-hd' });
 export const WIDGET_KEY = 'remote';
 export const SCENE_TRIGGER = { STARTED: 'playback_started', STOPPED: 'playback_stopped' };
 
+/** Consecutive missed readings before a player is considered off (about 10 s). */
+export const MISSES_BEFORE_OFFLINE = 2;
+
 /** Unchanged states are re-sent every 6 hours (the front flags values older than 48 h). */
 const HEARTBEAT_MS = 6 * 60 * 60 * 1000;
 
@@ -77,6 +80,9 @@ export class Hub {
               status: null,
               reachable: null,
               busy: null,
+              misses: 0,
+              generation: 0,
+              productName: null,
             },
       );
     }
@@ -103,7 +109,7 @@ export class Hub {
   nameOf(player) {
     const id = deviceIds(this.gladys, player.slot).device;
     const created = (this.gladys.devices ?? []).find((device) => device.external_id === id);
-    return created?.name || defaultName(player.slot, player.status?.productName);
+    return created?.name || defaultName(player.slot, player.productName);
   }
 
   /** The player of a device (or device external id), or an ActionFailure. */
@@ -121,8 +127,18 @@ export class Hub {
     if (err instanceof ActionFailure) {
       return err;
     }
-    const code = err instanceof DuneError && ERRORS[err.code] ? err.code : 'unreachable';
-    return new ActionFailure(fill(ERRORS[code], { name: this.nameOf(player) }));
+    let code = 'unreachable';
+    if (err instanceof DuneError) {
+      // An HTTP error means something answers on that port, but not a player.
+      code = err.code === 'http' ? 'invalid' : err.code;
+      // "illegal_state" is the player's way to say nothing plays.
+      if (err.code === 'failed' && err.kind === 'illegal_state' && !err.status?.loaded) {
+        code = 'nothing_playing';
+      }
+    }
+    return new ActionFailure(
+      fill(ERRORS[code] ?? ERRORS.unreachable, { name: this.nameOf(player) }),
+    );
   }
 
   // --- Reading ---------------------------------------------------------------------
@@ -133,11 +149,22 @@ export class Hub {
       return player.busy;
     }
     player.busy = (async () => {
+      const generation = player.generation;
       let status = null;
       try {
         status = await player.client.status();
       } catch (err) {
         logger.debug(`Status of player ${player.slot}: ${err.message}`);
+      }
+      // A command answered meanwhile: its status is newer than this reading.
+      if (generation !== player.generation) {
+        return;
+      }
+      if (status === null && player.reachable && player.misses + 1 < MISSES_BEFORE_OFFLINE) {
+        // One missed reading (Wi-Fi, a busy player) is not an outage: keep the
+        // last status, no event, no log.
+        player.misses += 1;
+        return;
       }
       await this.apply(player, status);
     })().finally(() => {
@@ -159,6 +186,10 @@ export class Hub {
     const wasReachable = player.reachable;
     player.reachable = status !== null;
     player.status = status;
+    player.misses = 0;
+    if (status?.productName) {
+      player.productName = status.productName;
+    }
 
     if (wasReachable !== player.reachable) {
       const name = this.nameOf(player);
@@ -283,11 +314,13 @@ export class Hub {
    * @returns {Promise<Object>} The status after the command.
    */
   async run(player, run) {
+    // Readings started before this command are stale once it answers.
+    player.generation += 1;
     let status;
     try {
       status = await run(player.client, player.status);
     } catch (err) {
-      if (err instanceof DuneError && err.status) {
+      if (err instanceof DuneError && err.code === 'failed' && err.status) {
         await this.apply(player, err.status);
       }
       throw this.failure(player, err);
@@ -364,10 +397,15 @@ export class Hub {
     }
   }
 
+  /** One info line per user action (device control, widget, scene). */
+  logAction(player, what) {
+    logger.info(`${this.nameOf(player)}: ${what}`);
+  }
+
   async setValue(device, feature, value) {
     const player = this.playerOf(device);
     const key = featureKeyOf(feature.external_id);
-    logger.info(`${this.nameOf(player)}: ${key} = ${value}`);
+    this.logAction(player, `${key} = ${value}`);
     await this.command(player, key, value);
   }
 
@@ -376,7 +414,9 @@ export class Hub {
     await this.run(player, async (client) => {
       const status = await client.status();
       if (status.volume === null) {
-        throw new ActionFailure(fill(ERRORS.no_volume, { name: this.nameOf(player) }));
+        // Protocols 2 to 4 report the volume during a playback only.
+        const code = status.protocol >= 2 && !status.loaded ? 'nothing_playing' : 'no_volume';
+        throw new ActionFailure(fill(ERRORS[code], { name: this.nameOf(player) }));
       }
       return client.setPlaybackState({
         volume: Math.min(100, Math.max(0, status.volume + step)),

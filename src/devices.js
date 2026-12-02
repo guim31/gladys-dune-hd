@@ -78,10 +78,15 @@ export function featureKeyOf(externalId) {
   return typeof externalId === 'string' ? externalId.split(':').at(-1) : '';
 }
 
+/** "Pro 4K" → "Dune HD Pro 4K", "Dune HD Max" stays as is. */
+export function modelName(productName) {
+  return (/dune/i.test(productName) ? productName : `Dune HD ${productName}`).slice(0, 60);
+}
+
 /** The name proposed at discovery: the model when known ("Dune HD Pro 4K"). */
 export function defaultName(slot, productName) {
   if (productName) {
-    const name = /dune/i.test(productName) ? productName : `Dune HD ${productName}`;
+    const name = modelName(productName);
     return slot === 1 ? name.slice(0, 60) : `${name.slice(0, 56)} (${slot})`;
   }
   return slot === 1 ? 'Dune HD' : `Dune HD ${slot}`;
@@ -93,7 +98,7 @@ export function defaultName(slot, productName) {
  * @param {string} language Language of the feature names.
  * @returns {Object} The Gladys device.
  */
-export function buildDevice(gladys, { slot, host, status }, language) {
+export function buildDevice(gladys, { slot, host, status, productName }, language) {
   const names = pick(NAMES, language);
   const ids = deviceIds(gladys, slot);
   const feature = (key, fields) => ({
@@ -135,10 +140,10 @@ export function buildDevice(gladys, { slot, host, status }, language) {
   }
 
   return {
-    name: defaultName(slot, status?.productName),
+    name: defaultName(slot, status?.productName ?? productName),
     external_id: ids.device,
     selector: ids.device,
-    model: status?.productName ? `Dune HD ${status.productName}`.slice(0, 60) : 'Dune HD',
+    model: status?.productName ? modelName(status.productName) : 'Dune HD',
     should_poll: false,
     features,
     params: [{ name: PARAM_HOST, value: host }],

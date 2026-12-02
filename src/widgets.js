@@ -172,6 +172,7 @@ export const WIDGETS = {
     /** A widget action receives no language: the toast carries all four. */
     async action(hub, actionKey, { settings = {} } = {}) {
       const player = hub.playerOf(settings.device);
+      hub.logAction(player, `widget ${actionKey}`);
       switch (actionKey) {
         case 'play_pause': {
           const playing = playbackStateOf(player.status) === 1;

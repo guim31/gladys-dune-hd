@@ -99,7 +99,7 @@ test('the client errors: unreachable, HTTP, not a Dune, refused', async () => {
     host: dune.host,
     fetch: async () => new Response('oops', { status: 500 }),
   });
-  await assert.rejects(http.status(), { code: 'http', status: 500 });
+  await assert.rejects(http.status(), { code: 'http', httpStatus: 500 });
 
   const router = new DuneClient({
     host: dune.host,
@@ -134,5 +134,10 @@ test('the addresses the configuration accepts', () => {
     language: 'de',
   });
   assert.equal(normalizeConfig({ language: 'it' }).language, 'fr');
+  assert.deepEqual(
+    normalizeConfig({ host_1: '192.0.2.10', host_2: 'http://192.0.2.10/' }).players,
+    [{ slot: 1, host: '192.0.2.10' }],
+    'the same player typed twice is one device',
+  );
   assert.deepEqual(normalizeConfig().players, []);
 });

@@ -69,6 +69,8 @@ Tastengruppe lässt sich in den Widget-Einstellungen ausblenden.
   sie unter **Einstellungen → Information** und in der Konfiguration.
 - **Die Lautstärke bleibt leer**: Die Firmware ist zu alt, um sie zu melden (Protokoll 1), oder der Player meldet
   sie nur während einer Wiedergabe (Protokoll 2 bis 4).
+- **Kein Titel, immer „Video“**: Firmware vor 2011 (Protokoll 1) meldet weder die Datei noch die Titel; auch der
+  Wechsel zur nächsten Datei wird nicht erkannt.
 - **Eine Taste bewirkt nichts**: Tasten werden als Infrarotcodes der Fernbedienung gesendet; manche wirken nur auf
   bestimmten Bildschirmen oder Modellen.
 - Mehr Details in den Logs: starte die Integration mit `LOG_LEVEL=debug`.

@@ -65,5 +65,7 @@ be hidden in the widget settings.
   **Setup → Information** and in the configuration.
 - **The volume stays empty**: the firmware is too old to report it (protocol 1), or the player only reports it
   during a playback (protocol 2 to 4).
+- **No title, always "video"**: firmware before 2011 (protocol 1) reports neither the file nor the
+  captions; a move to the next file is not seen either.
 - **A key does nothing**: keys are sent as the remote's infrared codes; some only act on some screens or models.
 - More details in the logs: start the integration with `LOG_LEVEL=debug`.

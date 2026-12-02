@@ -695,7 +695,7 @@
       "description": {
         "en": "What the player shows or plays, position, volume, and playback, volume and power buttons.",
         "fr": "Ce que le lecteur affiche ou lit, position, volume, et boutons lecture, volume et veille.",
-        "de": "Was der Player zeigt oder abspielt, Position, Lautstärke sowie Wiedergabe- und Ein/Aus-Tasten.",
+        "de": "Was läuft, Position, Lautstärke sowie Wiedergabe-, Lautstärke- und Ein/Aus-Tasten.",
         "es": "Lo que muestra o reproduce, posición, volumen y botones de reproducción, volumen y espera."
       },
       "icon": "film",

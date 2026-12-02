@@ -66,6 +66,7 @@ test('menu, standby, off, unknown and unset device: valid content in every langu
   assert.equal(standby.components.at(-1).label, 'Turn on');
   player.online = false;
   await hub.refreshAll();
+  await hub.refreshAll(); // two missed readings: off
   const off = await content(gladys, { device: ID }, 'en');
   assert.equal(off.components[1].text, 'Off (not answering)');
 });

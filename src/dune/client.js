@@ -42,7 +42,10 @@ export const IR_CODES = {
 /** Playback speeds of `set_playback_state` (256 = 1x, 0 = paused). */
 export const SPEED = { PLAY: 256, PAUSE: 0 };
 
-/** Why a command failed: `unreachable`, `http`, `invalid` or `failed` (the player refused). */
+/**
+ * Why a command failed: `unreachable`, `http`, `invalid` or `failed` (the
+ * player refused; `status` then holds the player status it answered).
+ */
 export class DuneError extends Error {
   constructor(code, message, details = {}) {
     super(message);
@@ -111,7 +114,7 @@ export class DuneClient {
     const body = await response.text().catch(() => '');
     if (!response.ok) {
       throw new DuneError('http', `HTTP ${response.status} from ${this.host}`, {
-        status: response.status,
+        httpStatus: response.status,
       });
     }
     const raw = parseParams(body);

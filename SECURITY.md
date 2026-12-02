@@ -30,6 +30,10 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores nothing in `/data` and handles no secret: the Dune HD IP Control protocol has no
+authentication. It only sends HTTP requests to the player addresses typed in the configuration, on the local
+network, and fetches the poster the player reports when Gladys asks for it.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and the Dune HD players and their firmware.

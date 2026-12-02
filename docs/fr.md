@@ -1,67 +1,77 @@
-# Template de démonstration
+# Dune HD
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Suivez et pilotez vos lecteurs multimédias **Dune HD** depuis Gladys, sur votre réseau local, par leur protocole
+documenté IP Control : lecture en cours, volume, marche/veille, touches de télécommande, scènes au début ou à la fin
+d'un film.
+
+> Développée sans le matériel, d'après la documentation du protocole : vos retours sont les bienvenus sur le forum
+> Gladys.
 
 ## Ce que vous obtenez
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+Un appareil par lecteur, avec :
+
+- **Marche** : allumé / en veille. Un lecteur en veille profonde (hors tension) ne répond plus au réseau : il
+  apparaît éteint et ne se réveille que par sa télécommande ou son bouton.
+- **Écran** : ce que le lecteur affiche (menu, écran noir, lecture d'un fichier, d'un DVD ou d'un Blu-ray, veille,
+  éteint).
+- **Lecteur de musique de Gladys 5.3** : lecture (lire, pause, stop), titre, sous-titre, affiche, durée et position
+  (déplacement), volume et muet. Le bloc « Musique » du tableau de bord l'affiche comme tout lecteur.
+- **Touches de télécommande** en boutons : lire, pause, stop, précédent, suivant, retour et avance rapides, flèches,
+  OK, retour, menu principal, menu contextuel, infos.
+
+Le lecteur est lu toutes les 5 secondes ; seul ce qui change est envoyé à Gladys.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+1. Sur chaque lecteur, relevez son adresse IP dans **Réglages → Informations** et, de préférence, réservez-la dans
+   votre box (DHCP).
+2. Dans Gladys, ouvrez la **Configuration** de l'intégration et saisissez l'adresse de trois lecteurs au plus. Un
+   modèle ATV certifié Google (Homatics, BOXY…) utilise le port 11080 : saisissez `adresse:11080` ; sur ces modèles,
+   seule l'application Dune HD Media Center répond.
+3. Choisissez la **langue des noms** (fonctionnalités, textes), puis enregistrez. Cliquez sur **Tester les
+   lecteurs**.
+4. Dans **Découverte**, ajoutez les lecteurs à Gladys.
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+Rien à activer : le protocole ne demande ni compte ni mot de passe. Le volume et le muet demandent un firmware de
+2011 ou plus récent (protocole 2) ; le nom du modèle, les titres et l'affiche un firmware de 2019 ou plus récent
+(protocole 5).
 
 ## Actions
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+- **Tester les lecteurs** : interroge chaque lecteur configuré et affiche son modèle et son firmware, ou ceux qui
+  ne répondent pas.
 
 ## Scènes
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+Déclencheurs :
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+- **Lecture démarrée** : le lecteur lance un film, un fichier, un flux ou un disque, ou passe au suivant. Filtre par
+  lecteur et par média (vidéo, audio). Variables : titre, média, nom du lecteur.
+- **Lecture terminée** : le lecteur quitte la lecture (fin du film, arrêt, retour au menu, mise en veille). Mêmes
+  filtres et variables.
+
+Actions :
+
+- **Lire un média** : lance un média d'après son adresse sur le lecteur, par exemple `smb://nas/Films/film.mkv`,
+  `nfs://192.168.1.5:/volume1/Films:/film.mkv` ou un flux radio `http://…`.
+- **Appuyer sur une touche** : envoie une touche de la télécommande Dune HD (allumer, mettre en veille, piste audio,
+  sous-titres, zoom…).
+
+Une scène qui lance une lecture quand une lecture démarre tourne en boucle : filtrez-la.
 
 ## Tableau de bord
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+Le widget **Dune HD** montre ce que le lecteur affiche ou lit, la position, le volume, et quatre boutons par
+priorité : lecture/pause, stop et volume pendant une lecture, sinon volume et marche/veille. Chaque groupe de
+boutons peut être masqué dans les réglages du widget.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **Éteint (ne répond pas)** : le lecteur est en veille profonde, débranché, ou son adresse a changé. Vérifiez-la
+  dans **Réglages → Informations** et dans la configuration.
+- **Le volume reste vide** : le firmware est trop ancien pour le donner (protocole 1), ou le lecteur ne le donne que
+  pendant une lecture (protocoles 2 à 4).
+- **Une touche ne fait rien** : les touches partent comme les codes infrarouges de la télécommande ; certaines
+  n'agissent que sur certains écrans ou modèles.
+- Plus de détails dans les journaux : démarrez l'intégration avec `LOG_LEVEL=debug`.

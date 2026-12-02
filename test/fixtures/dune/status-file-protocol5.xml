@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<command_result>
+<param name="protocol_version" value="5"/>
+<param name="product_id" value="tv292b"/>
+<param name="product_name" value="Pro 4K"/>
+<param name="firmware_version" value="190117_1611_r13"/>
+<param name="serial_number" value="0000-0000-0000-0000-0000-0000-0000-0001"/>
+<param name="commercial_serial_number" value="CC000000000000000001"/>
+<param name="command_status" value="ok"/>
+<param name="player_state" value="file_playback"/>
+<param name="playback_speed" value="0"/>
+<param name="playback_duration" value="241"/>
+<param name="playback_position" value="87"/>
+<param name="playback_is_buffering" value="0"/>
+<param name="playback_volume" value="35"/>
+<param name="playback_mute" value="0"/>
+<param name="playback_url" value="smb://192.0.2.5/Music/Scorpions/Loving%20You%20Sunday%20Morning.flac"/>
+<param name="playback_caption" value="Loving You Sunday Morning"/>
+<param name="playback_extra_caption" value="Scorpions - Deadly Sting"/>
+<param name="playback_picture" value="/tmp/covers/cover_1.jpg"/>
+<param name="is_video" value="0"/>
+</command_result>

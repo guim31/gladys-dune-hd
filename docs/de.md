@@ -1,0 +1,76 @@
+# Dune HD
+
+Verfolge und steuere deine **Dune-HD**-Mediaplayer aus Gladys, in deinem lokalen Netzwerk, über ihr dokumentiertes
+IP-Control-Protokoll: aktuelle Wiedergabe, Lautstärke, Ein/Aus, Fernbedienungstasten, Szenen zu Beginn oder Ende
+eines Films.
+
+> Ohne die Hardware entwickelt, nach der Protokolldokumentation: Rückmeldungen im Gladys-Forum willkommen.
+
+## Was du bekommst
+
+Ein Gerät pro Player, mit:
+
+- **Ein/Aus**: eingeschaltet / Standby. Ein Player im Tiefschlaf (ausgeschaltet) antwortet nicht mehr im Netzwerk:
+  er erscheint als aus und lässt sich nur mit seiner Fernbedienung oder seiner Taste wecken.
+- **Bildschirm**: was der Player zeigt (Menü, Schwarzbild, Wiedergabe einer Datei, einer DVD oder einer Blu-ray,
+  Standby, aus).
+- **Musikplayer von Gladys 5.3**: Wiedergabe (Abspielen, Pause, Stopp), Titel, Untertitel, Cover, Dauer und
+  Position (Springen), Lautstärke und Stumm. Die Kachel „Musik“ des Dashboards zeigt ihn wie jeden Player.
+- **Fernbedienungstasten** als Schaltflächen: Abspielen, Pause, Stopp, Zurück, Weiter, Rück- und Vorlauf, Pfeile,
+  OK, Zurück-Taste, Hauptmenü, Kontextmenü, Info.
+
+Der Player wird alle 5 Sekunden gelesen; nur Änderungen gehen an Gladys.
+
+## Konfiguration
+
+1. Lies auf jedem Player seine IP-Adresse unter **Einstellungen → Information** ab und reserviere sie am besten in
+   deinem Router (DHCP).
+2. Öffne in Gladys die **Konfiguration** der Integration und gib die Adresse von bis zu drei Playern ein. Ein
+   Google-zertifiziertes ATV-Modell (Homatics, BOXY…) nutzt Port 11080: gib `Adresse:11080` ein; auf diesen
+   Modellen antwortet nur die App Dune HD Media Center.
+3. Wähle die **Sprache der Namen** (Funktionen, Texte) und speichere. Klicke auf **Player testen**.
+4. Füge die Player unter **Entdecken** zu Gladys hinzu.
+
+Nichts einzuschalten: Das Protokoll braucht weder Konto noch Passwort. Lautstärke und Stumm brauchen eine Firmware
+von 2011 oder neuer (Protokoll 2); Modellname, Titel und Cover eine Firmware von 2019 oder neuer (Protokoll 5).
+
+## Aktionen
+
+- **Player testen**: fragt jeden eingerichteten Player ab und zeigt sein Modell und seine Firmware, oder welche
+  nicht antworten.
+
+## Szenen
+
+Auslöser:
+
+- **Wiedergabe gestartet**: Der Player startet einen Film, eine Datei, einen Stream oder eine Disc, oder den
+  nächsten. Filter nach Player und Medium (Video, Audio). Variablen: Titel, Medium, Player-Name.
+- **Wiedergabe beendet**: Der Player verlässt die Wiedergabe (Filmende, Stopp, zurück zum Menü, Standby). Gleiche
+  Filter und Variablen.
+
+Aktionen:
+
+- **Medium abspielen**: startet ein Medium über seine Adresse auf dem Player, z. B. `smb://nas/Filme/film.mkv`,
+  `nfs://192.168.1.5:/volume1/Filme:/film.mkv` oder einen Radiostream `http://…`.
+- **Taste drücken**: sendet eine Taste der Dune-HD-Fernbedienung (Einschalten, Standby, Tonspur, Untertitel,
+  Zoom…).
+
+Eine Szene, die eine Wiedergabe startet, wenn eine Wiedergabe startet, läuft in einer Schleife: filtere sie.
+
+## Dashboard
+
+Das Widget **Dune HD** zeigt, was der Player zeigt oder abspielt, die Position, die Lautstärke und vier Tasten nach
+Priorität: Abspielen/Pause, Stopp und Lautstärke während einer Wiedergabe, sonst Lautstärke und Ein/Aus. Jede
+Tastengruppe lässt sich in den Widget-Einstellungen ausblenden.
+
+## Fehlerbehebung
+
+- **Aus (antwortet nicht)**: Der Player ist im Tiefschlaf, ausgesteckt, oder seine Adresse hat sich geändert. Prüfe
+  sie unter **Einstellungen → Information** und in der Konfiguration.
+- **Die Lautstärke bleibt leer**: Die Firmware ist zu alt, um sie zu melden (Protokoll 1), oder der Player meldet
+  sie nur während einer Wiedergabe (Protokoll 2 bis 4).
+- **Kein Titel, immer „Video“**: Firmware vor 2011 (Protokoll 1) meldet weder die Datei noch die Titel; auch der
+  Wechsel zur nächsten Datei wird nicht erkannt.
+- **Eine Taste bewirkt nichts**: Tasten werden als Infrarotcodes der Fernbedienung gesendet; manche wirken nur auf
+  bestimmten Bildschirmen oder Modellen.
+- Mehr Details in den Logs: starte die Integration mit `LOG_LEVEL=debug`.

@@ -32,15 +32,19 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/app.js                        every handler (registerHandlers), driven by the tests with the fake Gladys
+src/hub.js                        players: polling timer, states, commands, scene events, widget nudges
+src/devices.js                    player -> Gladys device, status -> now-playing and other states
+src/dune/client.js                IP Control HTTP client, IR codes of the remote
+src/dune/parse.js                 XML answers -> status
+src/scenes.js                     scene actions (manifest `scene_actions`) and the manifest `actions`
+src/widgets.js                    dashboard widget `remote`
+src/texts.js                      four-language texts, ActionFailure
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+tools/fake-dune-server.js         the fake player as an HTTP server (manual and Docker checks)
+gladys-assistant-integration.json manifest
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys
+test/                             node --test, against the SDK's fake Gladys and test/helpers/fakeDune.js
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +263,22 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Dune HD (IP Control)
+
+- Protocole : `GET http://<ip>/cgi-bin/do?cmd=…` (port 80, **11080** sur les modèles ATV certifiés Google), sans
+  authentification. Chaque commande répond le même XML `command_result` avec l'état **après** la commande : une
+  commande rafraîchit l'état sans requête de plus. Doc : `dune_ip_control_overview.txt` sur dune-hd.com.
+- Versions du protocole : 1 (ni volume ni URL), 2 (volume/muet, en lecture seulement), 5 (modèle, firmware,
+  `playback_caption`, `is_video`, `playback_picture`, `playback_action`). Tout champ absent reste `null`.
+- Une commande attend par défaut jusqu'à 20 s côté lecteur : le client passe `timeout` sous son propre délai.
+- Veille logicielle : `player_state=standby`, réveil par le code IR discret `A05FBF00`. Veille matérielle : plus de
+  réponse réseau, publié éteint, pas de réveil possible depuis Gladys.
+- Codes IR : NEC, client `00 BF`, octets inversés (`00 BF 43 BC` → `BC43BF00`).
+- Appareil : identifiant par **emplacement** (`dune-hd:1` à `3`), car le numéro de série n'existe qu'en protocole 5
+  et l'appareil doit exister lecteur éteint.
+- Modèle musique 5.3 : `"music": {}` (affiche seulement, pas de catalogue), états par `publishNowPlaying`, le reste
+  par `publishChangedStates` avec battement de 6 h. `gladys_version >=5.3.0`.
+- **Widget : 4 boutons au plus** (le cœur jette les suivants, `validateWidgetContent` le signale) : les boutons sont
+  pris par priorité.
+- `node --test` lance **tout fichier `.js` sous `test/`**, aides comprises : le faux serveur HTTP vit dans `tools/`.
